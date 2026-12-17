@@ -81,15 +81,34 @@ void create_agents(Agent *pagents, int num_agents){
 void move_agent(SDL_Surface *psurface, Agent *pagent){
     Vel velocity = get_rand_v();
     RGB rgb = pagent->color;
+    Uint32 color = SDL_MapRGB(psurface->format, rgb.r, rgb.g, rgb.b);
 
     for(int i = 0 ; i < SCALE; i++){
-            SDL_Rect rect = (SDL_Rect){pagent->x, pagent->y, AGENT_SIZE, AGENT_SIZE};
-            pagent->x += velocity.vx ;
-            pagent->y += velocity.vy ;
+        int next_x = pagent->x + velocity.vx;
+        int next_y = pagent->y + velocity.vy;
 
-            Uint32 color = SDL_MapRGB(psurface->format, rgb.r, rgb.g, rgb.b);
-            SDL_FillRect(psurface, &rect, color);
+        if(next_x < 0){
+            next_x = 0;
+            velocity.vx = -velocity.vx;
+        } else if(next_x > WINDOW_WIDTH - AGENT_SIZE){
+            next_x = WINDOW_WIDTH - AGENT_SIZE;
+            velocity.vx = -velocity.vx;
         }
+
+        if(next_y < 0){
+            next_y = 0;
+            velocity.vy = -velocity.vy;
+        } else if(next_y > WINDOW_HEIGHT - AGENT_SIZE){
+            next_y = WINDOW_HEIGHT - AGENT_SIZE;
+            velocity.vy = -velocity.vy;
+        }
+
+        pagent->x = next_x;
+        pagent->y = next_y;
+
+        SDL_Rect rect = (SDL_Rect){pagent->x, pagent->y, AGENT_SIZE, AGENT_SIZE};
+        SDL_FillRect(psurface, &rect, color);
+    }
 }
 
 
